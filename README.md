@@ -1,5 +1,5 @@
 # Kumud Sharma
-**ML / AI Engineer · Building intelligent systems, agents, and automation workflows**
+**AI Engineer · Agentic systems, LLM applications and production automation**
 
 [![GitHub](https://img.shields.io/badge/GitHub-winterbeer-181717?style=flat&logo=github)](https://github.com/winterbeer)
 
@@ -7,92 +7,112 @@
 
 ## About Me
 
-I work at the intersection of AI engineering, agentic systems, and automation — focused on turning real-world problems into intelligent, structured solutions.
+I design and ship AI systems that run inside real business operations: agents that read messy operational data, question the people behind it, remember the answers and report to management, all without anyone babysitting them.
 
-My work spans building LLM-powered applications, designing multi-agent workflows, and creating automation pipelines that connect AI capabilities with practical business and technical needs. I am drawn to systems that are not just technically sound but genuinely useful — where AI serves a clear purpose.
+My focus is the hard part of applied AI: making LLM output **trustworthy enough to act on**. I separate what the model is good at (reading, judging, asking, planning) from what code must guarantee (facts, permissions, limits), and I build the guardrails, memory and evaluation that let an agent run unattended.
 
-This GitHub reflects both my applied project work and my ongoing technical development across AI frameworks, workflow automation, and ML pipelines.
-
-- Strong foundation in **Python**, **LangChain**, **LangGraph**, and **n8n** for building AI-driven workflows
-- Hands-on experience with **RAG pipelines**, **vector databases**, and **local LLM deployment** via Ollama
-- Practical exposure to **FastAPI** and **Streamlit** for building and exposing AI applications
-- Experience in **ML modelling** for prediction, classification, and NLP use cases
-- Currently deepening expertise in **multi-agent architectures**, **tool-use patterns**, and **production-grade AI systems**
+- **Agent architecture:** ReAct and multi-agent designs (router, parallel specialists, critic and refinement loops), tool use, MCP servers, scheduled and event-driven agents
+- **Reliability by design:** validation layers that reject unsupported model output, append-only audit logs, model fallback chains, token-budget control, eval harnesses with LLM-as-judge
+- **Production stack:** Python, TypeScript, FastAPI, LangGraph, Cloudflare Workers / Durable Objects / D1, Postgres, offline-first PWAs
+- **Retrieval and ML:** RAG pipelines, embeddings and vector stores, local LLMs, classic ML for prediction and NLP
 
 ---
 
 ## Experience
 
 ### AI & Automation Executive | *(Current)*
-Working within an industrial B2B organisation to bring AI and automation into the core of business operations.
+Leading AI and automation in an industrial B2B organisation, taking systems from idea to daily production use across branches and departments.
 
-My primary initiative is building the **Company Brain** — an internal knowledge and intelligence system designed to centralise business context, surface relevant information, and support decision-making across the organisation. This involves designing the architecture, connecting data sources, and building the retrieval and reasoning layers that make it practically useful.
-
-Beyond that, I build and deploy **no-code and low-code automation workflows** using n8n and similar tools — including:
-
-- **Industrial intelligent agents** that autonomously fetch, filter, and deliver business-relevant news and market information tailored specifically to the company's domain and interests
-- Workflow automations that reduce manual effort across internal operations, reporting, and communication
-- AI-assisted pipelines that connect external data sources with internal business logic
-
-This role sits at the intersection of AI engineering, workflow design, and practical business execution — focused on making intelligent systems that people in the organisation actually use.
+- **Service follow-up agent (in production):** designed and built an autonomous agent that audits branch service reports against CRM data, interviews coordinators by text or voice in Hindi and English, and delivers a weekly management report with one confirmed status per ticket. The model can only save a fact if it is backed by an exact quote, which keeps hallucinated facts out of memory. ([public version](https://github.com/winterbeer/service-agent))
+- **Parts Desk (in production):** built the company's spare-parts claim and order system, an event-sourced, offline-first PWA that replaced email threads between branches, the spares team and suppliers. ([public version](https://github.com/winterbeer/parts-desk))
+- **Company Brain:** architecting an internal knowledge and intelligence layer that centralises business context and supports decision-making, covering data-source integration, retrieval and reasoning.
+- **Workflow automation:** n8n and low-code pipelines, including industry-intelligence agents that fetch, filter and deliver domain-relevant market news, and automations that cut manual reporting and communication work.
 
 ---
 
-## Selected Projects
+## Latest Work
+*Most recently updated first.*
 
-### 🤱 Sakhi — Maternal Care Assistant
-An AI-powered maternal health assistant designed to support pregnant women with accessible health guidance, symptom awareness, and nutrition recommendations.
+### 🛠️ Service Follow-up Agent · `TypeScript` `Cloudflare` `MCP` `Claude` · *Latest*
+An autonomous agent that keeps field-service tickets moving. Every day it reads a branch's service sheet, cross-checks it against CRM exports, asks the coordinator short targeted questions (typed or by voice, Hinglish-friendly), remembers every answer per ticket, and sends management a weekly report with a colour-coded close date for each ticket.
 
-Built as a modular Python application with a Streamlit frontend, FastAPI backend, and separate AI modules for symptom checking and nutrition advisory. Uses LangChain, ChromaDB, Sentence Transformers, and a local LLM via Ollama. Delivers context-aware responses through a RAG pipeline built on a curated maternal health knowledge base.
+- **"Claude proposes, code decides":** a Cloudflare Worker is the only path into memory, and it rejects any update that isn't backed by an exact quote from the coordinator's own answer
+- One SQLite **Durable Object per branch** keeps each branch's data strictly separate; answers are bound to tickets by question ID, not by AI matching
+- Hand-written **stateless MCP server (28 tools)** driven by Claude scheduled tasks, with no API key; Whisper speech-to-text; runs entirely on Cloudflare's free plan
+- Agent behaviour is defined as goals and judgement in a Claude skill, not a rigid checklist; 48 unit tests plus end-to-end checks covering branch isolation and rejection of invented quotes
 
-**My role:** End-to-end project ownership — problem definition, system architecture, module design, RAG pipeline implementation, and deployment.
-
-[View Repository →](https://github.com/winterbeer/Sakhi--Maternal-Care-Assistant)
+[View Repository →](https://github.com/winterbeer/service-agent)
 
 ---
 
-### 🎯 Ideal Customer Profile Generator
-A multi-agent system that generates Ideal Customer Profiles (ICPs) from a plain-English product description. The design goal was a system that makes its own decisions, evaluates its own output, and can course-correct — not just produce plausible-sounding text.
+### 📦 Parts Desk · `JavaScript` `Cloudflare Workers` `D1` `PWA`
+An offline-first claim and order tracker for spare parts, with no framework and no build step. Branches raise claims, the spares team sources, quotes, orders and dispatches, and one chat per ticket replaces the email threads.
 
-Built on n8n and Groq (Llama 3.3 70B), the pipeline uses seven agents working in sequence and in parallel: a Router that classifies input and generates adaptive instructions for downstream specialists; four parallel specialist agents (Demographic, Behavioral, Psychological, Problem/JTBD); a Synthesizer that merges all analyses into a single coherent ICP; and a Critic that scores output on consistency, specificity, completeness, and actionability. If the critic fails the ICP, a Refinement agent rewrites it using the critic's specific feedback. Final output is a formatted, downloadable HTML report.
+- **Event sourcing:** nothing is overwritten; every ticket's state is computed from an append-only log, giving a full audit timeline
+- **One rules file, two runtimes:** the same `core.js` validates actions offline in the browser and acts as the final check on the server
+- **Offline sync:** IndexedDB outbox, batched sync with cursors, photo upload retries, Web Push alerts
+- Role and branch scoping (sensitive supplier data never reaches branches); about 30 test suites cover the business rules
 
-**My role:** End-to-end architecture and implementation — agent design, orchestration logic, critic/refinement loop, and output formatting.
+[View Repository →](https://github.com/winterbeer/parts-desk)
+
+---
+
+### 📋 FollowUp Copilot · `Python` `LangGraph` `FastAPI` `Postgres`
+An agentic accountability assistant that cross-checks field sales reps' daily CRM activity and asks the specific follow-up question a manager would ask, for every lead, every day.
+
+- LangGraph ReAct agent with a **Postgres-backed checkpointer**; memory across days resurfaces unresolved leads and tracks "tomorrow" commitments
+- **Rolling structured session summary** (about 200 tokens at any length) instead of raw history, which solved token-limit failures by lead 10–15 without losing pattern detection across the session
+- **Model fallback chain** (Groq Qwen3-32B, then GLM-4.5-Flash) so rate limits never crash a session; optional Claude for narrative summaries and an **LLM-judge eval layer**
+- Structured management digest on a daily schedule, behaviour traces feeding an eval harness
+
+[View Repository →](https://github.com/winterbeer/crm-followup-agent)
+
+---
+
+### 🎯 Ideal Customer Profile Generator · `n8n` `Groq` `Multi-agent`
+A seven-agent system that turns a plain-English product description into an Ideal Customer Profile, built to make its own decisions, grade its own output and correct itself.
+
+- A **Router** classifies the input and writes adaptive instructions for four **parallel specialists** (Demographic, Behavioral, Psychological, Problem/JTBD)
+- A **Synthesizer** merges their analyses; a **Critic** scores consistency, specificity, completeness and actionability
+- Profiles that fail the critic are rewritten by a **Refinement agent** using the critic's feedback; the output is a downloadable HTML report
 
 [View Repository →](https://github.com/winterbeer/Ideal-Customer-Profile)
 
 ---
 
-### 🦠 Disease Outbreak Prediction
-An ML model built to predict the likelihood of disease outbreaks using historical and epidemiological data. Focused on surfacing early warning signals to support public health awareness and decision-making.
+### 🤱 Sakhi: Maternal Care Assistant · `Python` `LangChain` `RAG` `Ollama`
+An AI maternal-health assistant offering accessible health guidance, symptom awareness and nutrition advice.
 
-**My role:** Data preparation, model development, evaluation, and documentation.
+- Modular design: Streamlit frontend, FastAPI backend, separate symptom-checker and nutrition-advisor modules
+- RAG pipeline over a curated maternal-health knowledge base using ChromaDB and Sentence Transformers
+- Runs on a **local LLM via Ollama**, so health conversations stay private
+
+[View Repository →](https://github.com/winterbeer/Sakhi--Maternal-Care-Assistant)
 
 ---
 
-### 🎬 Movie Recommendation System
-A content-based recommendation engine built with Python and NLTK. Processes movie metadata using NLP techniques to surface relevant suggestions based on text similarity and user preferences.
-
-**My role:** End-to-end implementation covering data processing, NLP pipeline, similarity modelling, and interface.
-
-[View Repository →](https://github.com/winterbeer/movie_recommendation_system)
+### Earlier ML work
+- **🎬 Movie Recommendation System:** content-based recommender using NLTK text processing and similarity modelling. [Repository →](https://github.com/winterbeer/movie_recommendation_system)
+- **🦠 Disease Outbreak Prediction:** ML model that surfaces early-warning signals from historical and epidemiological data. [Repository →](https://github.com/winterbeer/Prediction_Of_Disease_Outbreaks)
 
 ---
 
 ## Skills
 
-**Languages & Frameworks:** Python, LangChain, LangGraph, FastAPI, Streamlit  
-**AI & ML:** RAG Pipelines, Vector Databases (Chroma), Embeddings, Local LLMs (Ollama), NLTK, Scikit-learn  
-**Automation & Workflows:** n8n, REST APIs, Workflow Automation  
-**Concepts:** Multi-Agent Systems, Prompt Engineering, Retrieval-Augmented Generation, ML Modelling
+**Languages:** Python, TypeScript, JavaScript, SQL  
+**Agents & LLMs:** LangGraph, LangChain, MCP, Claude, Groq (Llama, Qwen), Ollama, prompt engineering, multi-agent orchestration, LLM-as-judge evaluation  
+**Retrieval & ML:** RAG, embeddings, ChromaDB, Sentence Transformers, Scikit-learn, NLTK, Whisper speech-to-text  
+**Backend & Infra:** FastAPI, Node.js / Express, Cloudflare Workers, Durable Objects, D1, Postgres, SQLite, APScheduler  
+**Frontend:** Streamlit, offline-first PWAs (IndexedDB, service workers, Web Push)  
+**Automation:** n8n, REST APIs, scheduled and event-driven agents  
+**Practices:** event sourcing, validation layers for model output, audit logging, unit and end-to-end testing, free-tier cost engineering
 
 ---
 
-## Current Direction
+## Current Focus
 
-I am currently focused on deepening my expertise in **multi-agent system design**, **LangGraph-based orchestration**, and **production deployment of AI applications** — while continuing to build tools that are practically useful and technically rigorous.
-
-My long-term direction is toward building robust AI systems that connect intelligent reasoning, structured workflows, and real-world execution.
+Making agents dependable enough to run a business process on their own: **better evaluation of agent behaviour**, **memory that stays correct over weeks**, and **human-in-the-loop designs** where the AI does the legwork and people only confirm what matters.
 
 ---
 
-*Building one agent at a time.*
+*Building agents that people actually rely on.*
