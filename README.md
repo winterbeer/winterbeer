@@ -20,7 +20,7 @@ My focus is the hard part of applied AI: making LLM output **trustworthy enough 
 
 ## Experience
 
-### AI & Automation Executive | *(Current)*
+### AI Engineer | *(Current)*
 Leading AI and automation in an industrial B2B organisation, taking systems from idea to daily production use across branches and departments.
 
 - **Service follow-up agent (in production):** designed and built an autonomous agent that audits branch service reports against CRM data, interviews coordinators by text or voice in Hindi and English, and delivers a weekly management report with one confirmed status per ticket. The model can only save a fact if it is backed by an exact quote, which keeps hallucinated facts out of memory. ([public version](https://github.com/winterbeer/service-agent))
